@@ -1,0 +1,14 @@
+@model ApplicationFormDto
+<partial name="_FormErrors" />
+<input type="hidden" asp-for="TopicId" />
+<input type="hidden" asp-for="TopicTitle" />
+<div class="mb-3 col-md-4">
+    <label asp-for="PreferenceRank" class="form-label"></label>
+    <input asp-for="PreferenceRank" class="form-control" min="1" max="5" />
+    <span asp-validation-for="PreferenceRank" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Motivation" class="form-label"></label>
+    <textarea asp-for="Motivation" class="form-control" rows="5" placeholder="Why this topic? Relevant courses, projects, skills..."></textarea>
+    <span asp-validation-for="Motivation" class="text-danger small"></span>
+</div>

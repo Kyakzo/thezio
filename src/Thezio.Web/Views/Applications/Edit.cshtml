@@ -1,0 +1,10 @@
+@model ApplicationFormDto
+@{ ViewData["Title"] = "Edit application"; }
+<h1 class="h3">Edit application</h1>
+<p class="text-muted mb-4">@Model.TopicTitle</p>
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="col-lg-8">
+    <partial name="_ApplicationForm" model="Model" />
+    <button type="submit" class="btn btn-primary">Save changes</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
