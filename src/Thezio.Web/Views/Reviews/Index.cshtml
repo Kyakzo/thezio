@@ -1,0 +1,39 @@
+@model IReadOnlyList<ApplicantDto>
+@{ ViewData["Title"] = "Applicants"; }
+
+<h1 class="h3">Applicants</h1>
+<p class="text-muted">Score each applicant from 0 to 10. The stable matching algorithm uses your scores to decide who gets a topic when there are more applicants than slots.</p>
+
+@if (Model.Count == 0)
+{
+    <p>No applications yet.</p>
+}
+else
+{
+    @foreach (var group in Model.GroupBy(a => new { a.TopicId, a.TopicTitle }))
+    {
+        <h2 class="h5 mt-4"><a asp-controller="Topics" asp-action="Details" asp-route-id="@group.Key.TopicId">@group.Key.TopicTitle</a></h2>
+        <table class="table align-middle">
+            <thead><tr><th>Student</th><th class="text-center">GPA</th><th class="text-center">Their rank</th><th>Motivation</th><th>Status</th><th style="width: 12rem">Score</th></tr></thead>
+            <tbody>
+                @foreach (var a in group)
+                {
+                    <tr>
+                        <td>@a.StudentName<div class="small text-muted">@a.StudentNumber</div></td>
+                        <td class="text-center">@a.Gpa.ToString("0.00")</td>
+                        <td class="text-center">@a.PreferenceRank</td>
+                        <td class="small">@a.Motivation</td>
+                        <td><partial name="_ApplicationStatusBadge" model="a.Status" /></td>
+                        <td>
+                            <form asp-action="Score" method="post" class="input-group input-group-sm">
+                                <input type="hidden" name="Id" value="@a.Id" />
+                                <input type="number" name="Score" min="0" max="10" value="@a.ProfessorScore" class="form-control" aria-label="Score" required />
+                                <button type="submit" class="btn btn-outline-primary">Save</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
