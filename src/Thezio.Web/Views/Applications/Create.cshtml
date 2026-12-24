@@ -1,10 +1,24 @@
 @model ApplicationFormDto
 @{ ViewData["Title"] = "Apply"; }
-<h1 class="h3">Apply</h1>
-<p class="text-muted mb-4">@Model.TopicTitle</p>
-<form asp-action="Create" method="post" class="col-lg-8">
-    <partial name="_ApplicationForm" model="Model" />
-    <button type="submit" class="btn btn-primary">Send application</button>
-    <a asp-controller="Topics" asp-action="Details" asp-route-id="@Model.TopicId" class="btn btn-link">Cancel</a>
-</form>
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+
+<div class="form-section">
+    <header class="page-header">
+        <div>
+            <h1 class="page-title">Apply</h1>
+            <p class="page-subtitle">@Model.TopicTitle</p>
+        </div>
+    </header>
+    <form asp-action="Create" method="post" autocomplete="off">
+        <div class="surface">
+            <partial name="_ApplicationForm" model="Model" />
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Send application</button>
+                <a asp-controller="Topics" asp-action="Details" asp-route-id="@Model.TopicId" class="btn btn-light">Cancel</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

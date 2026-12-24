@@ -1,8 +1,20 @@
 @model ApplicationFormDto
 @{ ViewData["Title"] = "Withdraw application"; }
-<h1 class="h3 mb-3">Withdraw application</h1>
-<div class="alert alert-warning">Withdraw your application (rank @Model.PreferenceRank) to <strong>@Model.TopicTitle</strong>?</div>
-<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-    <button type="submit" class="btn btn-danger">Withdraw</button>
-    <a asp-action="Index" class="btn btn-link">Cancel</a>
-</form>
+
+<div class="form-section">
+    <header class="page-header">
+        <div>
+            <h1 class="page-title">Withdraw application</h1>
+            <p class="page-subtitle">Confirm your choice.</p>
+        </div>
+    </header>
+    <section class="surface">
+        <div class="alert alert-warning text-break" role="alert">
+            Withdraw your application (rank @Model.PreferenceRank) to <strong>@Model.TopicTitle</strong>?
+        </div>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="form-actions">
+            <button type="submit" data-pending="Withdrawing…" class="btn btn-danger">Withdraw application</button>
+            <a asp-action="Index" class="btn btn-light">Cancel</a>
+        </form>
+    </section>
+</div>

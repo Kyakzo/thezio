@@ -1,48 +1,119 @@
 @model AllocationRoundDetailsDto
 @{ ViewData["Title"] = Model.Name; }
 
-<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a asp-action="Index">Allocation</a></li><li class="breadcrumb-item active">@Model.Name</li></ol></nav>
+<nav aria-label="breadcrumb" class="mb-2">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a asp-action="Index">Allocation</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+    </ol>
+</nav>
 
-<div class="d-flex justify-content-between align-items-start mb-3">
+<div class="page-header">
     <div>
-        <h1 class="h3 mb-1">@Model.Name</h1>
-        <p class="text-muted mb-0">@Model.StrategyName · <span class="badge @(Model.Status == RoundStatus.Published ? "bg-success" : "bg-secondary")">@Model.Status</span></p>
+        <h1 class="page-title">@Model.Name</h1>
+        <div class="meta mt-1">
+            <span>@Model.StrategyName</span>
+            <span class="badge-pill @(Model.Status == RoundStatus.Published ? "badge-green" : "badge-gray")">@Model.Status</span>
+        </div>
     </div>
     @if (Model.Status == RoundStatus.Draft)
     {
-        <form asp-action="Publish" asp-route-id="@Model.Id" method="post">
-            <button type="submit" class="btn btn-success">Publish results</button>
-        </form>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#publishRound">
+            Publish results
+        </button>
     }
 </div>
 
 @{
     var firstChoice = Model.Assignments.Count(a => a.PreferenceRank == 1);
 }
-<div class="row g-3 mb-4">
-    <div class="col-md-4"><div class="card"><div class="card-body"><div class="fs-3 fw-semibold">@Model.Assignments.Count</div><div class="text-muted small">students assigned</div></div></div></div>
-    <div class="col-md-4"><div class="card"><div class="card-body"><div class="fs-3 fw-semibold">@firstChoice</div><div class="text-muted small">got their first choice</div></div></div></div>
-    <div class="col-md-4"><div class="card"><div class="card-body"><div class="fs-3 fw-semibold">@Model.UnassignedStudents.Count</div><div class="text-muted small">applicants left without a topic</div></div></div></div>
+<div class="surface mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4 stat stat-primary">
+            <div class="stat-value">@Model.Assignments.Count</div>
+            <div class="stat-label">students assigned</div>
+        </div>
+        <div class="col-6 col-md-4 stat">
+            <div class="stat-value">@firstChoice</div>
+            <div class="stat-label">got their first choice</div>
+        </div>
+        <div class="col-6 col-md-4 stat">
+            <div class="stat-value">@Model.UnassignedStudents.Count</div>
+            <div class="stat-label">applicants left without a topic</div>
+        </div>
+    </div>
 </div>
 
-<table class="table align-middle">
-    <thead><tr><th>Topic</th><th>Professor</th><th>Student</th><th class="text-center">GPA</th><th class="text-center">Choice #</th></tr></thead>
-    <tbody>
-        @foreach (var a in Model.Assignments)
-        {
-            <tr>
-                <td>@a.TopicTitle</td>
-                <td>@a.ProfessorName</td>
-                <td>@a.StudentName <span class="small text-muted">@a.StudentNumber</span></td>
-                <td class="text-center">@a.Gpa.ToString("0.00")</td>
-                <td class="text-center">@a.PreferenceRank</td>
-            </tr>
-        }
-    </tbody>
-</table>
+<h2 class="visually-hidden">Student assignments</h2>
+@if (Model.Assignments.Count == 0)
+{
+    <div class="surface empty-state">
+        <p class="empty-state-title mb-0">No students assigned</p>
+    </div>
+}
+else
+{
+    <div class="surface p-0 table-surface table-responsive" role="region" tabindex="0" aria-label="Student assignments for @Model.Name">
+        <table class="table table-apple mb-0 align-middle">
+            <caption class="visually-hidden">Student assignments for @Model.Name</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Topic</th>
+                    <th scope="col">Professor</th>
+                    <th scope="col">Student</th>
+                    <th scope="col" class="text-center">GPA</th>
+                    <th scope="col" class="text-center">Choice #</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model.Assignments)
+                {
+                    <tr>
+                        <td>@a.TopicTitle</td>
+                        <td>@a.ProfessorName</td>
+                        <td>@a.StudentName <span class="meta" translate="no">@a.StudentNumber</span></td>
+                        <td class="text-center">@a.Gpa.ToString("0.00")</td>
+                        <td class="text-center">@a.PreferenceRank</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
 
 @if (Model.UnassignedStudents.Count > 0)
 {
-    <h2 class="h5 mt-4">Without a topic</h2>
-    <ul>@foreach (var s in Model.UnassignedStudents) { <li>@s</li> }</ul>
+    <div class="surface mt-4">
+        <h2 class="section-title">Without a topic</h2>
+        <ul class="mb-0 ps-3">
+            @foreach (var s in Model.UnassignedStudents)
+            {
+                <li>@s</li>
+            }
+        </ul>
+    </div>
+}
+
+@if (Model.Status == RoundStatus.Draft)
+{
+    <div class="modal fade" id="publishRound" tabindex="-1" aria-hidden="true"
+         aria-labelledby="publishTitle" aria-describedby="publishEffect">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="section-title text-break mb-0" id="publishTitle">Publish “@Model.Name”?</h2>
+                </div>
+                <div class="modal-body" id="publishEffect">
+                    Students will see their assignments. This updates all application statuses
+                    and returns any previously published round to draft.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <form asp-action="Publish" asp-route-id="@Model.Id" method="post">
+                        <button type="submit" data-pending="Publishing…" class="btn btn-danger">Publish results</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 }

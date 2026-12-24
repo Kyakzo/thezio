@@ -1,25 +1,45 @@
 @model CreateRoundViewModel
 @{ ViewData["Title"] = "Run allocation"; }
-<h1 class="h3 mb-3">Run a new allocation round</h1>
-<p class="text-muted">The round is saved as a draft. You can compare several drafts before publishing one.</p>
-<form asp-action="Create" method="post" class="col-lg-8">
-    <partial name="_FormErrors" />
-    <div class="mb-3">
-        <label asp-for="Form.Name" class="form-label">Round name</label>
-        <input asp-for="Form.Name" class="form-control" />
-        <span asp-validation-for="Form.Name" class="text-danger small"></span>
+
+<div class="form-section">
+    <div class="page-header">
+        <div>
+            <div class="eyebrow">Allocation</div>
+            <h1 class="page-title">Run a new allocation round</h1>
+            <p class="page-subtitle">The round is saved as a draft. You can compare several drafts before publishing one.</p>
+        </div>
     </div>
-    <fieldset class="mb-3">
-        <legend class="form-label fs-6">Matching strategy</legend>
-        @foreach (var s in Model.Strategies)
-        {
-            <div class="form-check mb-2">
-                <input class="form-check-input" type="radio" asp-for="Form.StrategyKey" value="@s.Key" id="strategy-@s.Key" />
-                <label class="form-check-label" for="strategy-@s.Key"><strong>@s.DisplayName</strong><br /><span class="small text-muted">@s.Description</span></label>
+
+    <div class="surface">
+        <form asp-action="Create" method="post" autocomplete="off">
+            <partial name="_FormErrors" />
+            <div class="mb-3">
+                <label asp-for="Form.Name" class="form-label">Round name</label>
+                <input asp-for="Form.Name" aria-describedby="Form-Name-message" class="form-control" />
+                <span asp-validation-for="Form.Name" id="Form-Name-message" aria-live="polite" class="text-danger small"></span>
             </div>
-        }
-        <span asp-validation-for="Form.StrategyKey" class="text-danger small"></span>
-    </fieldset>
-    <button type="submit" class="btn btn-primary">Run matching</button>
-    <a asp-action="Index" class="btn btn-link">Cancel</a>
-</form>
+            <fieldset class="mb-4">
+                <legend class="form-label">Matching strategy</legend>
+                @foreach (var s in Model.Strategies)
+                {
+                    <label class="form-check mb-2" for="strategy-@s.Key">
+                        <input class="form-check-input" type="radio" asp-for="Form.StrategyKey" aria-describedby="Form-StrategyKey-message" value="@s.Key" id="strategy-@s.Key" />
+                        <span class="form-check-label">
+                            <strong>@s.DisplayName</strong><br />
+                            <span class="small text-muted">@s.Description</span>
+                        </span>
+                    </label>
+                }
+                <span asp-validation-for="Form.StrategyKey" id="Form-StrategyKey-message" aria-live="polite" class="text-danger small"></span>
+            </fieldset>
+            <div class="form-actions">
+                <button type="submit" data-pending="Running…" class="btn btn-primary">Run matching</button>
+                <a asp-action="Index" class="btn btn-light">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
