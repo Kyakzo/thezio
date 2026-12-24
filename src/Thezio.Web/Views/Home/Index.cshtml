@@ -1,59 +1,177 @@
 @model HomeViewModel
-@{ ViewData["Title"] = "Home"; }
-
-<div class="p-4 p-md-5 mb-4 bg-light rounded-3">
-    <h1 class="display-6 fw-semibold">Find your thesis topic</h1>
-    <p class="lead mb-3">
-        Professors post thesis topics, students rank the ones they want,
-        and the secretariat assigns them fairly with a matching algorithm.
-    </p>
-    <p class="mb-0"><strong>@Model.OpenTopicCount</strong> open topics right now.</p>
-</div>
+@{
+    ViewData["Title"] = "Home";
+}
 
 @if (User.Identity?.IsAuthenticated != true)
 {
-    <a class="btn btn-primary btn-lg me-2" asp-controller="Account" asp-action="Login">Log in</a>
-    <a class="btn btn-outline-primary btn-lg" asp-controller="Account" asp-action="Register">Create a student account</a>
+    <section class="hero">
+        <span class="eyebrow">Thesis allocation</span>
+        <h1 class="hero-title">Find your thesis topic.</h1>
+        <p class="hero-lead">
+            Professors post thesis topics, students rank the ones they want,
+            and the secretariat assigns them fairly with a matching algorithm.
+        </p>
+
+        <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Login">Log in</a>
+            <a class="btn-link-apple" asp-controller="Account" asp-action="Register">
+                Create a student account <span aria-hidden="true">›</span>
+            </a>
+        </div>
+
+        <div class="hero-stat">
+            <span class="hero-stat-dot" aria-hidden="true"></span>
+            <span>Open topics: <strong class="tabular">@Model.OpenTopicCount</strong></span>
+        </div>
+    </section>
 }
 else if (User.IsInRole(Roles.Student))
 {
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">Student overview</span>
+            <h1 class="page-title">Your thesis</h1>
+            <p class="page-subtitle">Track your assignment status and ranked topic applications.</p>
+        </div>
+        <a class="btn btn-primary" asp-controller="Topics" asp-action="Index">Browse topics</a>
+    </div>
+
+    <section class="surface mb-4" aria-labelledby="assignment-heading">
+        <span class="eyebrow">Your assignment</span>
+        @if (Model.MyAssignment is { } a)
+        {
+            <h2 id="assignment-heading" class="section-title">@a.TopicTitle</h2>
+            <p class="meta mb-0">
+                <span>Supervisor: <strong>@a.ProfessorName</strong></span>
+                <span aria-hidden="true">·</span>
+                <span>@a.RoundName</span>
+            </p>
+        }
+        else
+        {
+            <h2 id="assignment-heading" class="section-title">No assignment available</h2>
+            <p class="home-card-text">Your assigned topic will appear here once an allocation round is published and includes your application.</p>
+            <div class="home-card-actions">
+                <a class="btn-link-apple" asp-controller="Applications" asp-action="Index">
+                    Review your applications <span aria-hidden="true">›</span>
+                </a>
+            </div>
+        }
+    </section>
+
     <div class="row g-3">
         <div class="col-md-6">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h5 class="card-title">Your assignment</h5>
-                    @if (Model.MyAssignment is { } a)
-                    {
-                        <p class="card-text fs-5 mb-1">@a.TopicTitle</p>
-                        <p class="text-muted mb-0">Supervisor: @a.ProfessorName · @a.RoundName</p>
-                    }
-                    else
-                    {
-                        <p class="card-text text-muted">Results are not published yet.</p>
-                    }
+            <section class="surface home-card h-100" aria-labelledby="applications-heading">
+                <h2 id="applications-heading" class="eyebrow">Your applications</h2>
+                <div class="stat">
+                    <span class="stat-value tabular">@Model.ApplicationCount</span>
+                    <span class="stat-label">Applications submitted (of 5 allowed)</span>
                 </div>
-            </div>
+                <div class="home-card-actions">
+                    <a class="btn-link-apple" asp-controller="Applications" asp-action="Index">
+                        My applications <span aria-hidden="true">›</span>
+                    </a>
+                </div>
+            </section>
         </div>
         <div class="col-md-6">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h5 class="card-title">Your applications</h5>
-                    <p class="card-text">You applied to <strong>@Model.ApplicationCount</strong> topic(s).</p>
-                    <a class="btn btn-primary" asp-controller="Topics" asp-action="Index">Browse topics</a>
-                    <a class="btn btn-outline-primary" asp-controller="Applications" asp-action="Index">My applications</a>
+            <section class="surface home-card h-100" aria-labelledby="open-topics-heading">
+                <h2 id="open-topics-heading" class="eyebrow">Open topics</h2>
+                <div class="stat">
+                    <span class="stat-value tabular">@Model.OpenTopicCount</span>
+                    <span class="stat-label">Open topics available right now</span>
                 </div>
-            </div>
+                <div class="home-card-actions">
+                    <a class="btn-link-apple" asp-controller="Topics" asp-action="Index">
+                        Browse topics <span aria-hidden="true">›</span>
+                    </a>
+                </div>
+            </section>
         </div>
     </div>
 }
 else if (User.IsInRole(Roles.Professor))
 {
-    <a class="btn btn-primary me-2" asp-controller="Topics" asp-action="Create">Propose a topic</a>
-    <a class="btn btn-outline-primary me-2" asp-controller="Topics" asp-action="Mine">My topics</a>
-    <a class="btn btn-outline-primary" asp-controller="Reviews" asp-action="Index">Review applicants</a>
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">Supervisor overview</span>
+            <h1 class="page-title">Your topics</h1>
+            <p class="page-subtitle">Propose thesis topics and score student applications.</p>
+        </div>
+        <a class="btn btn-primary" asp-controller="Topics" asp-action="Create">Propose a topic</a>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <section class="surface home-card h-100" aria-labelledby="prof-topics-heading">
+                <span class="eyebrow">Topics</span>
+                <h2 id="prof-topics-heading" class="section-title">Manage your topics</h2>
+                <p class="home-card-text">Open topics across the catalogue: <strong class="tabular">@Model.OpenTopicCount</strong>.</p>
+                <div class="home-card-actions">
+                    <a class="btn-link-apple" asp-controller="Topics" asp-action="Mine">
+                        My topics <span aria-hidden="true">›</span>
+                    </a>
+                    <a class="btn-link-apple" asp-controller="Topics" asp-action="Index">
+                        All topics <span aria-hidden="true">›</span>
+                    </a>
+                </div>
+            </section>
+        </div>
+        <div class="col-md-6">
+            <section class="surface home-card h-100" aria-labelledby="prof-reviews-heading">
+                <span class="eyebrow">Reviews</span>
+                <h2 id="prof-reviews-heading" class="section-title">Review applicants</h2>
+                <p class="home-card-text">Score students who applied to your topics before the secretariat runs matching.</p>
+                <div class="home-card-actions">
+                    <a class="btn-link-apple" asp-controller="Reviews" asp-action="Index">
+                        Review applicants <span aria-hidden="true">›</span>
+                    </a>
+                </div>
+            </section>
+        </div>
+    </div>
 }
 else
 {
-    <a class="btn btn-primary me-2" asp-controller="Allocation" asp-action="Index">Run allocation</a>
-    <a class="btn btn-outline-primary" asp-controller="Users" asp-action="Index">Manage users</a>
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">Administration</span>
+            <h1 class="page-title">Allocation</h1>
+            <p class="page-subtitle">Run matching rounds, publish assignments, and manage users and topics.</p>
+        </div>
+        <a class="btn btn-primary" asp-controller="Allocation" asp-action="Index">Run allocation</a>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <section class="surface home-card h-100" aria-labelledby="admin-topics-heading">
+                <h2 id="admin-topics-heading" class="eyebrow">Open topics</h2>
+                <div class="stat">
+                    <span class="stat-value tabular">@Model.OpenTopicCount</span>
+                    <span class="stat-label">Open topics across all departments</span>
+                </div>
+                <div class="home-card-actions">
+                    <a class="btn-link-apple" asp-controller="Topics" asp-action="Mine">
+                        Manage topics <span aria-hidden="true">›</span>
+                    </a>
+                    <a class="btn-link-apple" asp-controller="Reviews" asp-action="Index">
+                        Applicants <span aria-hidden="true">›</span>
+                    </a>
+                </div>
+            </section>
+        </div>
+        <div class="col-md-6">
+            <section class="surface home-card h-100" aria-labelledby="admin-users-heading">
+                <span class="eyebrow">Directory</span>
+                <h2 id="admin-users-heading" class="section-title">Manage users</h2>
+                <p class="home-card-text">Add or update student, professor, and administrator accounts.</p>
+                <div class="home-card-actions">
+                    <a class="btn-link-apple" asp-controller="Users" asp-action="Index">
+                        Manage users <span aria-hidden="true">›</span>
+                    </a>
+                </div>
+            </section>
+        </div>
+    </div>
 }

@@ -1,39 +1,71 @@
 @model IReadOnlyList<ApplicantDto>
 @{ ViewData["Title"] = "Applicants"; }
-
-<h1 class="h3">Applicants</h1>
-<p class="text-muted">Score each applicant from 0 to 10. The stable matching algorithm uses your scores to decide who gets a topic when there are more applicants than slots.</p>
-
+<header class="page-header">
+    <div>
+        <h1 class="page-title">Applicants</h1>
+        <p class="page-subtitle">
+            <span id="scoreHelp">Enter a score from 0 to 10. Save each score before editing another row.</span>
+            When applicants outnumber slots, the matching algorithm uses your scores to prioritize applicants.
+        </p>
+    </div>
+</header>
 @if (Model.Count == 0)
 {
-    <p>No applications yet.</p>
+    <div class="surface empty-state">
+        <div class="empty-state-title">No applications yet</div>
+        <p class="mb-0">There are no applicants to review.</p>
+    </div>
 }
 else
 {
     @foreach (var group in Model.GroupBy(a => new { a.TopicId, a.TopicTitle }))
     {
-        <h2 class="h5 mt-4"><a asp-controller="Topics" asp-action="Details" asp-route-id="@group.Key.TopicId">@group.Key.TopicTitle</a></h2>
-        <table class="table align-middle">
-            <thead><tr><th>Student</th><th class="text-center">GPA</th><th class="text-center">Their rank</th><th>Motivation</th><th>Status</th><th style="width: 12rem">Score</th></tr></thead>
-            <tbody>
-                @foreach (var a in group)
-                {
-                    <tr>
-                        <td>@a.StudentName<div class="small text-muted">@a.StudentNumber</div></td>
-                        <td class="text-center">@a.Gpa.ToString("0.00")</td>
-                        <td class="text-center">@a.PreferenceRank</td>
-                        <td class="small">@a.Motivation</td>
-                        <td><partial name="_ApplicationStatusBadge" model="a.Status" /></td>
-                        <td>
-                            <form asp-action="Score" method="post" class="input-group input-group-sm">
-                                <input type="hidden" name="Id" value="@a.Id" />
-                                <input type="number" name="Score" min="0" max="10" value="@a.ProfessorScore" class="form-control" aria-label="Score" required />
-                                <button type="submit" class="btn btn-outline-primary">Save</button>
-                            </form>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+        <section class="mb-4" style="content-visibility: auto; contain-intrinsic-size: auto 24rem">
+            <h2 class="section-title">
+                <a asp-controller="Topics" asp-action="Details" asp-route-id="@group.Key.TopicId">@group.Key.TopicTitle</a>
+            </h2>
+            <div class="surface p-0 table-surface table-responsive" role="region" tabindex="0" aria-label="Applicants for @group.Key.TopicTitle">
+                <table class="table table-apple mb-0">
+                    <caption class="visually-hidden">Applicants for @group.Key.TopicTitle</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Student</th>
+                            <th scope="col" class="text-center">GPA</th>
+                            <th scope="col" class="text-center">Their rank</th>
+                            <th scope="col">Motivation</th>
+                            <th scope="col">Status</th>
+                            <th scope="col" class="col-score">Score</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in group)
+                        {
+                            <tr>
+                                <td>
+                                    @a.StudentName
+                                    <div class="meta" translate="no">@a.StudentNumber</div>
+                                </td>
+                                <td class="text-center">@a.Gpa.ToString("0.00")</td>
+                                <td class="text-center">@a.PreferenceRank</td>
+                                <td>@a.Motivation</td>
+                                <td><partial name="_ApplicationStatusBadge" model="a.Status" /></td>
+                                <td>
+                                    <form asp-action="Score" method="post" class="score-form" autocomplete="off">
+                                        <input type="hidden" name="Id" value="@a.Id" />
+                                        <input type="number" name="Score" min="0" max="10" value="@a.ProfessorScore" required
+                                               class="form-control form-control-sm" inputmode="numeric" aria-describedby="scoreHelp"
+                                               aria-label="Score for @a.StudentName (@a.StudentNumber) on @group.Key.TopicTitle" />
+                                        <button type="submit" class="btn btn-sm btn-light"
+                                                aria-label="Save score for @a.StudentName (@a.StudentNumber) on @group.Key.TopicTitle">
+                                            Save
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
     }
 }

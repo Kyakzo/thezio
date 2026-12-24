@@ -1,40 +1,56 @@
 @model IReadOnlyList<StudentApplicationDto>
 @{ ViewData["Title"] = "My applications"; }
-
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">My applications</h1>
+<header class="page-header">
+    <div>
+        <h1 class="page-title">My applications</h1>
+        <p class="page-subtitle">Rank 1 is your first choice. You can apply to up to 5 topics.</p>
+    </div>
     <a class="btn btn-primary" asp-controller="Topics" asp-action="Index">Browse topics</a>
-</div>
-<p class="text-muted">Rank 1 is your first choice. You can apply to up to 5 topics.</p>
-
+</header>
 @if (Model.Count == 0)
 {
-    <p>You have not applied to any topic yet.</p>
+    <div class="surface empty-state">
+        <div class="empty-state-title">No applications yet</div>
+        <p class="mb-0">You have not applied to any topic yet.</p>
+    </div>
 }
 else
 {
-    <table class="table align-middle">
-        <thead><tr><th class="text-center">Rank</th><th>Topic</th><th>Professor</th><th>Status</th><th></th></tr></thead>
-        <tbody>
-            @foreach (var a in Model)
-            {
+    <div class="surface p-0 table-surface table-responsive" role="region" tabindex="0" aria-label="Your ranked applications">
+        <table class="table table-apple mb-0">
+            <caption class="visually-hidden">Your ranked applications</caption>
+            <thead>
                 <tr>
-                    <td class="text-center fs-5 fw-semibold">@a.PreferenceRank</td>
-                    <td><a asp-controller="Topics" asp-action="Details" asp-route-id="@a.TopicId">@a.TopicTitle</a></td>
-                    <td>@a.ProfessorName</td>
-                    <td><partial name="_ApplicationStatusBadge" model="a.Status" /></td>
-                    <td class="text-end text-nowrap">
-                        @if (a.Status == ApplicationStatus.Pending)
-                        {
-                            <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@a.Id">Edit</a>
-                        }
-                        @if (a.Status != ApplicationStatus.Accepted)
-                        {
-                            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@a.Id">Withdraw</a>
-                        }
-                    </td>
+                    <th scope="col" class="text-center">Rank</th>
+                    <th scope="col">Topic</th>
+                    <th scope="col">Professor</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td class="text-center fs-5 fw-semibold">@a.PreferenceRank</td>
+                        <td><a asp-controller="Topics" asp-action="Details" asp-route-id="@a.TopicId">@a.TopicTitle</a></td>
+                        <td>@a.ProfessorName</td>
+                        <td><partial name="_ApplicationStatusBadge" model="a.Status" /></td>
+                        <td class="text-end">
+                            <div class="row-actions">
+                                @if (a.Status == ApplicationStatus.Pending)
+                                {
+                                    <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@a.Id" aria-label="Edit application for @a.TopicTitle">Edit</a>
+                                }
+                                @if (a.Status != ApplicationStatus.Accepted)
+                                {
+                                    <a class="btn btn-sm btn-row" asp-action="Delete" asp-route-id="@a.Id" aria-label="Withdraw application for @a.TopicTitle">Withdraw</a>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 }
