@@ -1,0 +1,59 @@
+@model HomeViewModel
+@{ ViewData["Title"] = "Home"; }
+
+<div class="p-4 p-md-5 mb-4 bg-light rounded-3">
+    <h1 class="display-6 fw-semibold">Find your thesis topic</h1>
+    <p class="lead mb-3">
+        Professors post thesis topics, students rank the ones they want,
+        and the secretariat assigns them fairly with a matching algorithm.
+    </p>
+    <p class="mb-0"><strong>@Model.OpenTopicCount</strong> open topics right now.</p>
+</div>
+
+@if (User.Identity?.IsAuthenticated != true)
+{
+    <a class="btn btn-primary btn-lg me-2" asp-controller="Account" asp-action="Login">Log in</a>
+    <a class="btn btn-outline-primary btn-lg" asp-controller="Account" asp-action="Register">Create a student account</a>
+}
+else if (User.IsInRole(Roles.Student))
+{
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Your assignment</h5>
+                    @if (Model.MyAssignment is { } a)
+                    {
+                        <p class="card-text fs-5 mb-1">@a.TopicTitle</p>
+                        <p class="text-muted mb-0">Supervisor: @a.ProfessorName · @a.RoundName</p>
+                    }
+                    else
+                    {
+                        <p class="card-text text-muted">Results are not published yet.</p>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Your applications</h5>
+                    <p class="card-text">You applied to <strong>@Model.ApplicationCount</strong> topic(s).</p>
+                    <a class="btn btn-primary" asp-controller="Topics" asp-action="Index">Browse topics</a>
+                    <a class="btn btn-outline-primary" asp-controller="Applications" asp-action="Index">My applications</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else if (User.IsInRole(Roles.Professor))
+{
+    <a class="btn btn-primary me-2" asp-controller="Topics" asp-action="Create">Propose a topic</a>
+    <a class="btn btn-outline-primary me-2" asp-controller="Topics" asp-action="Mine">My topics</a>
+    <a class="btn btn-outline-primary" asp-controller="Reviews" asp-action="Index">Review applicants</a>
+}
+else
+{
+    <a class="btn btn-primary me-2" asp-controller="Allocation" asp-action="Index">Run allocation</a>
+    <a class="btn btn-outline-primary" asp-controller="Users" asp-action="Index">Manage users</a>
+}

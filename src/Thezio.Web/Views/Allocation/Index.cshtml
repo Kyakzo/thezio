@@ -1,0 +1,50 @@
+@model AllocationIndexViewModel
+@{ ViewData["Title"] = "Allocation"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Allocation rounds</h1>
+    <a class="btn btn-primary" asp-action="Create">Run a new round</a>
+</div>
+
+<div class="row g-3 mb-4">
+    @foreach (var s in Model.Strategies)
+    {
+        <div class="col-md-4">
+            <div class="card h-100"><div class="card-body">
+                <h2 class="h6 card-title">@s.DisplayName</h2>
+                <p class="card-text small text-muted mb-0">@s.Description</p>
+            </div></div>
+        </div>
+    }
+</div>
+
+@if (Model.Rounds.Count == 0)
+{
+    <p class="text-muted">No rounds yet. Run one to see how students would be assigned.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead><tr><th>Name</th><th>Strategy</th><th class="text-center">Assigned</th><th>Status</th><th>Created</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var r in Model.Rounds)
+            {
+                <tr>
+                    <td><a asp-action="Details" asp-route-id="@r.Id">@r.Name</a></td>
+                    <td>@r.StrategyName</td>
+                    <td class="text-center">@r.AssignedCount</td>
+                    <td><span class="badge @(r.Status == RoundStatus.Published ? "bg-success" : "bg-secondary")">@r.Status</span></td>
+                    <td>@r.CreatedAt.ToLocalTime().ToString("g")</td>
+                    <td class="text-end">
+                        @if (r.Status == RoundStatus.Draft)
+                        {
+                            <form asp-action="Delete" asp-route-id="@r.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
