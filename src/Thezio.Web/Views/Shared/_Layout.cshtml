@@ -1,81 +1,151 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    bool IsController(string name) => string.Equals(currentController, name, StringComparison.OrdinalIgnoreCase);
+    bool IsAction(string name) => string.Equals(currentAction, name, StringComparison.OrdinalIgnoreCase);
+    string? NavCurrent(bool isCurrent) => isCurrent ? "page" : null;
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <title>@ViewData["Title"] - Thezio</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
+    <a class="skip-link visually-hidden-focusable" href="#main-content">Skip to main content</a>
     <header>
-        <nav class="navbar navbar-expand-md navbar-dark bg-primary mb-4">
+        <nav class="navbar navbar-expand-md navbar-apple" aria-label="Main">
             <div class="container">
-                <a class="navbar-brand fw-semibold" asp-controller="Home" asp-action="Index">Thezio</a>
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index" translate="no">
+                    <span class="brand-mark" aria-hidden="true"></span>Thezio
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
                         aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
+                    <span class="navbar-toggler-icon" aria-hidden="true"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="mainNav">
-                    <ul class="navbar-nav me-auto">
+                    <ul class="navbar-nav me-auto mb-2 mb-md-0">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Topics" asp-action="Index">Topics</a></li>
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Topics"
+                                   asp-action="Index"
+                                   aria-current="@NavCurrent(IsController("Topics") && (IsAction("Index") || IsAction("Details")))">Topics</a>
+                            </li>
                             @if (User.IsInRole(Roles.Student))
                             {
-                                <li class="nav-item"><a class="nav-link" asp-controller="Applications" asp-action="Index">My applications</a></li>
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                       asp-controller="Applications"
+                                       asp-action="Index"
+                                       aria-current="@NavCurrent(IsController("Applications"))">My applications</a>
+                                </li>
                             }
                             @if (User.IsInRole(Roles.Professor) || User.IsInRole(Roles.Admin))
                             {
-                                <li class="nav-item"><a class="nav-link" asp-controller="Topics" asp-action="Mine">@(User.IsInRole(Roles.Admin) ? "Manage topics" : "My topics")</a></li>
-                                <li class="nav-item"><a class="nav-link" asp-controller="Reviews" asp-action="Index">Applicants</a></li>
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                       asp-controller="Topics"
+                                       asp-action="Mine"
+                                       aria-current="@NavCurrent(IsController("Topics") && !IsAction("Index") && !IsAction("Details"))">@(User.IsInRole(Roles.Admin) ? "Manage topics" : "My topics")</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                       asp-controller="Reviews"
+                                       asp-action="Index"
+                                       aria-current="@NavCurrent(IsController("Reviews"))">Applicants</a>
+                                </li>
                             }
                             @if (User.IsInRole(Roles.Admin))
                             {
-                                <li class="nav-item"><a class="nav-link" asp-controller="Allocation" asp-action="Index">Allocation</a></li>
-                                <li class="nav-item"><a class="nav-link" asp-controller="Users" asp-action="Index">Users</a></li>
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                       asp-controller="Allocation"
+                                       asp-action="Index"
+                                       aria-current="@NavCurrent(IsController("Allocation"))">Allocation</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                       asp-controller="Users"
+                                       asp-action="Index"
+                                       aria-current="@NavCurrent(IsController("Users"))">Users</a>
+                                </li>
                             }
                         }
                     </ul>
-                    <ul class="navbar-nav">
+                    <ul class="navbar-nav align-items-md-center">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <li class="nav-item"><span class="navbar-text me-3">@User.Identity.Name <span class="badge bg-light text-primary">@User.GetRole()</span></span></li>
+                            <li class="nav-item">
+                                <span class="nav-user">
+                                    <span class="nav-user-name">@User.Identity.Name</span>
+                                    <span class="badge-pill badge-gray">@User.GetRole()</span>
+                                </span>
+                            </li>
                             <li class="nav-item">
                                 <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-outline-light btn-sm">Log out</button>
+                                    <button type="submit" class="btn btn-light btn-sm" data-pending="Logging out…">Log out</button>
                                 </form>
                             </li>
                         }
                         else
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Log in</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Register">Register</a></li>
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Account"
+                                   asp-action="Login"
+                                   aria-current="@NavCurrent(IsController("Account") && IsAction("Login"))">Log in</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Account"
+                                   asp-action="Register"
+                                   aria-current="@NavCurrent(IsController("Account") && IsAction("Register"))">Register</a>
+                            </li>
                         }
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-5">
-            @if (TempData["Success"] is string success)
+    <div class="container app-main">
+        <main id="main-content" tabindex="-1">
+            @if (TempData["Success"] != null || TempData["Error"] != null)
             {
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    @success <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            }
-            @if (TempData["Error"] is string error)
-            {
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    @error <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                <div class="flash-stack">
+                    @if (TempData["Success"] is string successMessage)
+                    {
+                        <div class="flash flash-success alert alert-success alert-dismissible fade show" role="status" aria-live="polite">
+                            <span class="flash-icon" aria-hidden="true">✓</span>
+                            <span class="flash-body">@successMessage</span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+                    @if (TempData["Error"] is string errorMessage)
+                    {
+                        <div class="flash flash-error alert alert-danger alert-dismissible fade show" role="alert">
+                            <span class="flash-icon" aria-hidden="true">!</span>
+                            <span class="flash-body">@errorMessage</span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
                 </div>
             }
             @RenderBody()
         </main>
     </div>
-    <footer class="border-top py-3 text-muted small">
-        <div class="container">Thezio · Inginerie Software II · 2026-2027</div>
+    <footer class="site-footer">
+        <div class="container">
+            <span translate="no">Thezio</span>
+            <span lang="ro">Inginerie Software II · 2026-2027</span>
+        </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

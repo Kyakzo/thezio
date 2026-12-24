@@ -1,7 +1,29 @@
 @model ErrorViewModel
-@{ ViewData["Title"] = "Error"; }
-<h1 class="text-danger">Something went wrong.</h1>
-@if (Model.ShowRequestId)
-{
-    <p><strong>Request ID:</strong> <code>@Model.RequestId</code></p>
+@{
+    ViewData["Title"] = "Error";
 }
+
+<div class="auth-wrap">
+    <div class="surface auth-card text-center">
+        <span class="auth-icon" aria-hidden="true">!</span>
+        <h1 class="auth-title">Something went wrong</h1>
+        <p class="auth-subtitle mb-3">
+            @if (Model.ShowRequestId)
+            {
+                @:Try again. If the problem persists, contact support and include the request ID.
+            }
+            else
+            {
+                @:An unexpected error occurred while processing your request. Try again or contact support if the problem persists.
+            }
+        </p>
+        @if (Model.ShowRequestId)
+        {
+            <p class="meta justify-content-center mb-3">
+                <span>Request ID</span>
+                <code translate="no">@Model.RequestId</code>
+            </p>
+        }
+        <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Back to home</a>
+    </div>
+</div>

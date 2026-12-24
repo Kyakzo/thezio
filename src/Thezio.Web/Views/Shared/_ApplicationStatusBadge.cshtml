@@ -2,9 +2,9 @@
 @{
     var css = Model switch
     {
-        ApplicationStatus.Accepted => "bg-success",
-        ApplicationStatus.Rejected => "bg-danger",
-        _ => "bg-warning text-dark"
+        ApplicationStatus.Accepted => "badge-green",
+        ApplicationStatus.Rejected => "badge-red",
+        _ => "badge-orange"
     };
 }
-<span class="badge @css">@Model</span>
+<span class="badge-pill @css">@Model</span>

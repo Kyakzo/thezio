@@ -1,1 +1,36 @@
-<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+@if (!ViewData.ModelState.IsValid)
+{
+    var errors = ViewData.ModelState
+        .Where(entry => entry.Value is { Errors.Count: > 0 })
+        .SelectMany(entry => entry.Value!.Errors.Select(err => new
+        {
+            Key = entry.Key,
+            Message = string.IsNullOrWhiteSpace(err.ErrorMessage) ? err.Exception?.Message : err.ErrorMessage
+        }))
+        .Where(e => !string.IsNullOrWhiteSpace(e.Message))
+        .ToList();
+
+    if (errors.Count > 0)
+    {
+        <div class="alert alert-danger py-2 validation-summary-errors" role="alert" tabindex="-1">
+            <ul class="mb-0">
+                @foreach (var err in errors)
+                {
+                    var targetId = !string.IsNullOrWhiteSpace(err.Key)
+                        ? err.Key.Replace(".", "_").Replace("[", "_").Replace("]", "_")
+                        : null;
+                    <li>
+                        @if (targetId is not null)
+                        {
+                            <a href="#@targetId">@err.Message</a>
+                        }
+                        else
+                        {
+                            @err.Message
+                        }
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+}
