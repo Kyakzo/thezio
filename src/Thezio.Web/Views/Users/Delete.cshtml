@@ -1,0 +1,12 @@
+@model UserFormDto
+@{ ViewData["Title"] = "Delete user"; }
+<h1 class="h3 mb-3">Delete user</h1>
+<div class="alert alert-warning">
+    Delete <strong>@Model.FullName</strong> (@Model.Email, @Model.Role)?
+    @if (Model.Role == UserRole.Professor) { <span>Their topics and the applications to them will be deleted too.</span> }
+    @if (Model.Role == UserRole.Student) { <span>Their applications will be deleted too.</span> }
+</div>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>
