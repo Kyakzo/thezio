@@ -1,9 +1,23 @@
 @model UserFormDto
 @{ ViewData["Title"] = "Add user"; }
-<h1 class="h3 mb-3">Add user</h1>
-<form asp-action="Create" method="post" class="col-lg-9">
-    <partial name="_UserForm" model="Model" />
-    <button type="submit" class="btn btn-primary">Create</button>
-    <a asp-action="Index" class="btn btn-link">Cancel</a>
-</form>
+
+<div class="form-section">
+    <div class="page-header">
+        <div>
+            <div class="eyebrow">Users</div>
+            <h1 class="page-title">Add user</h1>
+        </div>
+    </div>
+
+    <div class="surface">
+        <form asp-action="Create" method="post" autocomplete="off">
+            <partial name="_UserForm" model="Model" />
+            <div class="form-actions mt-2">
+                <button type="submit" class="btn btn-primary">Create user</button>
+                <a asp-action="Index" class="btn btn-light">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }
