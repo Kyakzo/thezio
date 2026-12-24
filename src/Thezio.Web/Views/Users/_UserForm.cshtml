@@ -4,47 +4,69 @@
 <div class="row">
     <div class="col-md-6 mb-3">
         <label asp-for="FullName" class="form-label"></label>
-        <input asp-for="FullName" class="form-control" />
-        <span asp-validation-for="FullName" class="text-danger small"></span>
+        <input asp-for="FullName" aria-describedby="FullName-message" class="form-control" />
+        <span asp-validation-for="FullName" id="FullName-message" aria-live="polite" class="text-danger small"></span>
     </div>
     <div class="col-md-6 mb-3">
         <label asp-for="Email" class="form-label"></label>
-        <input asp-for="Email" class="form-control" />
-        <span asp-validation-for="Email" class="text-danger small"></span>
+        <input asp-for="Email" aria-describedby="Email-message" type="email" inputmode="email" spellcheck="false" class="form-control" />
+        <span asp-validation-for="Email" id="Email-message" aria-live="polite" class="text-danger small"></span>
     </div>
 </div>
 <div class="row">
     <div class="col-md-4 mb-3">
-        <label asp-for="Role" class="form-label"></label>
         @if (isEdit)
         {
+            <label for="roleDisplay" class="form-label">Role</label>
             <input type="hidden" asp-for="Role" />
-            <input class="form-control" value="@Model.Role" disabled />
+            <input id="roleDisplay" class="form-control" aria-describedby="Role-message" value="@Model.Role" disabled />
         }
         else
         {
-            <select asp-for="Role" asp-items="Html.GetEnumSelectList<UserRole>()" class="form-select" id="roleSelect"></select>
+            <label for="roleSelect" class="form-label">Role</label>
+            <select asp-for="Role" aria-describedby="Role-message" asp-items="Html.GetEnumSelectList<UserRole>()" class="form-select" id="roleSelect"></select>
         }
+        <span asp-validation-for="Role" id="Role-message" aria-live="polite" class="text-danger small"></span>
     </div>
     <div class="col-md-8 mb-3">
         <label asp-for="Password" class="form-label">@(isEdit ? "New password (leave empty to keep the current one)" : "Password")</label>
-        <input asp-for="Password" class="form-control" autocomplete="new-password" />
-        <span asp-validation-for="Password" class="text-danger small"></span>
+        <input asp-for="Password" aria-describedby="Password-message" type="password" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="Password" id="Password-message" aria-live="polite" class="text-danger small"></span>
     </div>
 </div>
-<fieldset class="border rounded p-3 mb-3" data-role="Student">
-    <legend class="fs-6 w-auto px-2">Student details</legend>
-    <div class="row">
-        <div class="col-md-4"><label asp-for="StudentNumber" class="form-label"></label><input asp-for="StudentNumber" class="form-control" /></div>
-        <div class="col-md-5"><label asp-for="Specialization" class="form-label"></label><input asp-for="Specialization" class="form-control" /></div>
-        <div class="col-md-3"><label asp-for="Gpa" class="form-label"></label><input asp-for="Gpa" class="form-control" step="0.01" /><span asp-validation-for="Gpa" class="text-danger small"></span></div>
+<fieldset class="border-top pt-3 mb-3" data-role="Student">
+    <legend class="eyebrow mb-2">Student details</legend>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="StudentNumber" class="form-label"></label>
+            <input asp-for="StudentNumber" aria-describedby="StudentNumber-message" spellcheck="false" class="form-control" />
+            <span asp-validation-for="StudentNumber" id="StudentNumber-message" aria-live="polite" class="text-danger small"></span>
+        </div>
+        <div class="col-md-5">
+            <label asp-for="Specialization" class="form-label"></label>
+            <input asp-for="Specialization" aria-describedby="Specialization-message" class="form-control" />
+            <span asp-validation-for="Specialization" id="Specialization-message" aria-live="polite" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Gpa" class="form-label"></label>
+            <input asp-for="Gpa" aria-describedby="Gpa-message" inputmode="decimal" class="form-control" step="0.01" />
+            <span asp-validation-for="Gpa" id="Gpa-message" aria-live="polite" class="text-danger small"></span>
+        </div>
     </div>
 </fieldset>
-<fieldset class="border rounded p-3 mb-3" data-role="Professor">
-    <legend class="fs-6 w-auto px-2">Professor details</legend>
-    <div class="row">
-        <div class="col-md-4"><label asp-for="Title" class="form-label"></label><input asp-for="Title" class="form-control" placeholder="Prof. dr. ing." /></div>
-        <div class="col-md-8"><label asp-for="Department" class="form-label"></label><input asp-for="Department" class="form-control" /></div>
+<fieldset class="border-top pt-3 mb-3" data-role="Professor">
+    <legend class="eyebrow mb-2">Professor details</legend>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" aria-describedby="Title-message" class="form-control" placeholder="Associate Professor…" />
+            <span asp-validation-for="Title" id="Title-message" aria-live="polite" class="text-danger small"></span>
+        </div>
+        <div class="col-md-8">
+            <label asp-for="Department" class="form-label"></label>
+            <input asp-for="Department" aria-describedby="Department-message" class="form-control" />
+            <span asp-validation-for="Department" id="Department-message" aria-live="polite" class="text-danger small"></span>
+        </div>
     </div>
 </fieldset>
 <script>
@@ -52,14 +74,18 @@
         const select = document.getElementById('roleSelect');
         const current = '@Model.Role';
         function show(role) {
-            document.querySelectorAll('fieldset[data-role]').forEach(f => f.hidden = f.dataset.role !== role);
+            document.querySelectorAll('fieldset[data-role]').forEach(fieldset => {
+                const inactive = fieldset.dataset.role !== role;
+                fieldset.hidden = inactive;
+                fieldset.disabled = inactive;
+            });
         }
-        if (select) {
+        function syncRole() {
             const names = { '1': 'Student', '2': 'Professor', '3': 'Admin' };
-            select.addEventListener('change', () => show(names[select.value]));
-            show(names[select.value]);
-        } else {
-            show(current);
+            show(select ? names[select.value] : current);
         }
+        select?.addEventListener('change', syncRole);
+        window.addEventListener('pageshow', syncRole);
+        syncRole();
     })();
 </script>

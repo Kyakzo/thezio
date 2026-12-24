@@ -1,49 +1,88 @@
 @model RegisterStudentDto
-@{ ViewData["Title"] = "Register"; }
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <h1 class="h3 mb-3">Create a student account</h1>
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="auth-wrap">
+    <div class="surface auth-card auth-card-wide">
+        <div class="auth-head">
+            <h1 class="auth-title">Create a student account</h1>
+            <p class="auth-subtitle">Register to rank thesis topics and track your applications.</p>
+        </div>
         <form asp-action="Register" method="post">
             <partial name="_FormErrors" />
             <div class="mb-3">
                 <label asp-for="FullName" class="form-label"></label>
-                <input asp-for="FullName" class="form-control" />
-                <span asp-validation-for="FullName" class="text-danger small"></span>
+                <input asp-for="FullName"
+                       type="text"
+                       class="form-control"
+                       autocomplete="name" />
+                <span asp-validation-for="FullName" class="text-danger small" aria-live="polite"></span>
             </div>
             <div class="mb-3">
                 <label asp-for="Email" class="form-label"></label>
-                <input asp-for="Email" class="form-control" />
-                <span asp-validation-for="Email" class="text-danger small"></span>
+                <input asp-for="Email"
+                       type="email"
+                       class="form-control"
+                       autocomplete="email"
+                       inputmode="email"
+                       spellcheck="false"
+                       autocapitalize="none" />
+                <span asp-validation-for="Email" class="text-danger small" aria-live="polite"></span>
             </div>
-            <div class="row">
-                <div class="col-md-4 mb-3">
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
                     <label asp-for="StudentNumber" class="form-label"></label>
-                    <input asp-for="StudentNumber" class="form-control" />
-                    <span asp-validation-for="StudentNumber" class="text-danger small"></span>
+                    <input asp-for="StudentNumber"
+                           type="text"
+                           class="form-control"
+                           autocomplete="off"
+                           spellcheck="false" />
+                    <span asp-validation-for="StudentNumber" class="text-danger small" aria-live="polite"></span>
                 </div>
-                <div class="col-md-5 mb-3">
+                <div class="col-md-5">
                     <label asp-for="Specialization" class="form-label"></label>
-                    <input asp-for="Specialization" class="form-control" />
-                    <span asp-validation-for="Specialization" class="text-danger small"></span>
+                    <input asp-for="Specialization"
+                           type="text"
+                           class="form-control"
+                           autocomplete="off" />
+                    <span asp-validation-for="Specialization" class="text-danger small" aria-live="polite"></span>
                 </div>
-                <div class="col-md-3 mb-3">
+                <div class="col-md-3">
                     <label asp-for="Gpa" class="form-label"></label>
-                    <input asp-for="Gpa" class="form-control" step="0.01" />
-                    <span asp-validation-for="Gpa" class="text-danger small"></span>
+                    <input asp-for="Gpa"
+                           type="number"
+                           class="form-control"
+                           min="1"
+                           max="10"
+                           step="0.01"
+                           inputmode="decimal"
+                           autocomplete="off" />
+                    <span asp-validation-for="Gpa" class="text-danger small" aria-live="polite"></span>
                 </div>
             </div>
             <div class="mb-3">
                 <label asp-for="Password" class="form-label"></label>
-                <input asp-for="Password" class="form-control" />
-                <span asp-validation-for="Password" class="text-danger small"></span>
+                <input asp-for="Password"
+                       type="password"
+                       class="form-control"
+                       autocomplete="new-password" />
+                <span asp-validation-for="Password" class="text-danger small" aria-live="polite"></span>
             </div>
             <div class="mb-3">
                 <label asp-for="ConfirmPassword" class="form-label"></label>
-                <input asp-for="ConfirmPassword" class="form-control" />
-                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                <input asp-for="ConfirmPassword"
+                       type="password"
+                       class="form-control"
+                       autocomplete="new-password" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger small" aria-live="polite"></span>
             </div>
-            <button type="submit" class="btn btn-primary">Create account</button>
+            <button type="submit" class="btn btn-primary btn-lg w-100 mt-2" data-pending="Creating account…">Create account</button>
         </form>
+        <p class="auth-foot">Already registered? <a asp-action="Login">Log in</a></p>
     </div>
 </div>
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,21 +1,22 @@
 @model TopicIndexViewModel
 @{ ViewData["Title"] = "Topics"; }
-
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Thesis topics</h1>
+<header class="page-header">
+    <div>
+        <h1 class="page-title">Thesis topics</h1>
+        <p class="page-subtitle">Explore available thesis opportunities.</p>
+    </div>
     @if (User.IsInRole(Roles.Professor))
     {
         <a class="btn btn-primary" asp-action="Create">Propose a topic</a>
     }
-</div>
-
-<form method="get" class="row g-2 align-items-end mb-4">
-    <div class="col-md-5">
-        <label class="form-label small text-muted" for="search">Search</label>
-        <input id="search" name="search" value="@Model.Search" class="form-control" placeholder="Title, skills or professor" />
+</header>
+<form method="get" autocomplete="off" class="toolbar surface surface-tight mb-4">
+    <div class="flex-grow-1">
+        <label class="form-label" for="search">Search</label>
+        <input type="search" inputmode="search" id="search" name="search" value="@Model.Search" class="form-control" placeholder="Robotics, SQL, Popescu…" />
     </div>
-    <div class="col-md-3">
-        <label class="form-label small text-muted" for="department">Department</label>
+    <div>
+        <label class="form-label" for="department">Department</label>
         <select id="department" name="department" class="form-select">
             <option value="">All departments</option>
             @foreach (var d in Model.Departments)
@@ -24,26 +25,36 @@
             }
         </select>
     </div>
-    <div class="col-md-2">
-        <div class="form-check mb-2">
-            <input class="form-check-input" type="checkbox" id="onlyOpen" name="onlyOpen" value="true" checked="@Model.OnlyOpen" />
-            <input type="hidden" name="onlyOpen" value="false" />
-            <label class="form-check-label" for="onlyOpen">Only open</label>
-        </div>
-    </div>
-    <div class="col-md-2"><button type="submit" class="btn btn-outline-primary w-100">Filter</button></div>
+    <label class="form-check ps-0" for="onlyOpen">
+        <input class="form-check-input m-0" type="checkbox" id="onlyOpen" name="onlyOpen" value="true" checked="@Model.OnlyOpen" />
+        Only open
+    </label>
+    <input type="hidden" name="onlyOpen" value="false" />
+    <button type="submit" class="btn btn-outline-primary">Filter</button>
 </form>
-
 @if (Model.Topics.Count == 0)
 {
-    <p class="text-muted">No topics match your filters.</p>
+    <div class="surface empty-state">
+        <div class="empty-state-title">No topics found</div>
+        <p class="mb-0">No topics match your filters.</p>
+        <a class="btn btn-light" asp-action="Index" asp-route-onlyOpen="false">Show all topics</a>
+    </div>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
+    <div class="surface p-0 table-surface table-responsive" role="region" tabindex="0" aria-label="Thesis topics">
+        <table class="table table-apple mb-0">
+            <caption class="visually-hidden">Thesis topics</caption>
             <thead>
-                <tr><th>Title</th><th>Professor</th><th>Department</th><th class="text-center">Slots</th><th class="text-center">Applicants</th><th>Status</th><th></th></tr>
+                <tr>
+                    <th scope="col">Title</th>
+                    <th scope="col">Professor</th>
+                    <th scope="col">Department</th>
+                    <th scope="col" class="text-center">Slots</th>
+                    <th scope="col" class="text-center">Applicants</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
             </thead>
             <tbody>
                 @foreach (var t in Model.Topics)
@@ -58,7 +69,7 @@ else
                         <td class="text-end">
                             @if (User.IsInRole(Roles.Student) && t.Status == TopicStatus.Open)
                             {
-                                <a class="btn btn-sm btn-primary" asp-controller="Applications" asp-action="Create" asp-route-topicId="@t.Id">Apply</a>
+                                <a class="btn btn-sm btn-primary" asp-controller="Applications" asp-action="Create" asp-route-topicId="@t.Id" aria-label="Apply to @t.Title">Apply</a>
                             }
                         </td>
                     </tr>

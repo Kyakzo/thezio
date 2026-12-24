@@ -1,9 +1,24 @@
 @model TopicFormDto
 @{ ViewData["Title"] = "Propose a topic"; }
-<h1 class="h3 mb-3">Propose a topic</h1>
-<form asp-action="Create" method="post" class="col-lg-8">
-    <partial name="_TopicForm" model="Model" />
-    <button type="submit" class="btn btn-primary">Save</button>
-    <a asp-action="Mine" class="btn btn-link">Cancel</a>
-</form>
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+
+<div class="form-section">
+    <header class="page-header">
+        <div>
+            <h1 class="page-title">Propose a topic</h1>
+            <p class="page-subtitle">Share a thesis opportunity with students.</p>
+        </div>
+    </header>
+    <form asp-action="Create" method="post" autocomplete="off">
+        <div class="surface">
+            <partial name="_TopicForm" model="Model" />
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Create topic</button>
+                <a asp-action="Mine" class="btn btn-light">Cancel</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
