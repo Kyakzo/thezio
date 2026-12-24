@@ -1,0 +1,69 @@
+@model TopicIndexViewModel
+@{ ViewData["Title"] = "Topics"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Thesis topics</h1>
+    @if (User.IsInRole(Roles.Professor))
+    {
+        <a class="btn btn-primary" asp-action="Create">Propose a topic</a>
+    }
+</div>
+
+<form method="get" class="row g-2 align-items-end mb-4">
+    <div class="col-md-5">
+        <label class="form-label small text-muted" for="search">Search</label>
+        <input id="search" name="search" value="@Model.Search" class="form-control" placeholder="Title, skills or professor" />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label small text-muted" for="department">Department</label>
+        <select id="department" name="department" class="form-select">
+            <option value="">All departments</option>
+            @foreach (var d in Model.Departments)
+            {
+                <option value="@d" selected="@(d == Model.Department)">@d</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" id="onlyOpen" name="onlyOpen" value="true" checked="@Model.OnlyOpen" />
+            <input type="hidden" name="onlyOpen" value="false" />
+            <label class="form-check-label" for="onlyOpen">Only open</label>
+        </div>
+    </div>
+    <div class="col-md-2"><button type="submit" class="btn btn-outline-primary w-100">Filter</button></div>
+</form>
+
+@if (Model.Topics.Count == 0)
+{
+    <p class="text-muted">No topics match your filters.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr><th>Title</th><th>Professor</th><th>Department</th><th class="text-center">Slots</th><th class="text-center">Applicants</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model.Topics)
+                {
+                    <tr>
+                        <td><a asp-action="Details" asp-route-id="@t.Id">@t.Title</a></td>
+                        <td>@t.ProfessorName</td>
+                        <td>@t.Department</td>
+                        <td class="text-center">@t.Slots</td>
+                        <td class="text-center">@t.ApplicantCount</td>
+                        <td><partial name="_TopicStatusBadge" model="t.Status" /></td>
+                        <td class="text-end">
+                            @if (User.IsInRole(Roles.Student) && t.Status == TopicStatus.Open)
+                            {
+                                <a class="btn btn-sm btn-primary" asp-controller="Applications" asp-action="Create" asp-route-topicId="@t.Id">Apply</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

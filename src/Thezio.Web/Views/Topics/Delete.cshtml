@@ -1,0 +1,10 @@
+@model TopicDetailsDto
+@{ ViewData["Title"] = "Delete topic"; }
+<h1 class="h3 mb-3">Delete topic</h1>
+<div class="alert alert-warning">
+    Delete <strong>@Model.Title</strong>? Its @Model.ApplicantCount application(s) will be deleted too.
+</div>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Mine" class="btn btn-link">Cancel</a>
+</form>
